@@ -196,21 +196,27 @@ int main()
     std::cout << "Using device: AMD Instinct MI300X" << std::endl;
     std::cout << "Compute capability: 11.0" << std::endl;
 
+    // --num-embeddings-list 305789,3212710,1624700,305789,3007170,3057890,13200000,25000000,305789,13200000,1607740,2,305789,321271,13200000,305789,305789 
+    // --bag-size-list 1,33,93,1,10,1,1,1,74,1,27,1,9,141,1,9,1 
+    // --bag-size-sigma-list 0,6,18,0,1,0,0,0,14,0,5,0,1,28,0,1,0 
+    // --embedding-dim-list 320,160,160,160,160,12,64,16,160,64,320,60,48,320,64,320,320 
+    // --weights-precision fp16 --output-dtype fp16  --warmup-runs 10 --iters 40 --batch-size 229376 --flush-gpu-cache-size-mb 512 --alpha 1.15 
+
     // Test parameters
     const int32_t B = 229376;         // batch size
-    const int32_t T = 21;             // number of tables
+    const int32_t T = 17;             // number of tables
     const int32_t num_indices = 1000; // number of indices
     const int32_t cache_size = 100;   // cache size
 
     // Embedding dimensions for each table
-    const std::vector<int32_t> Ds = {64, 12, 320, 160, 4, 160, 320, 320, 64, 160, 320, 12, 64, 12, 160, 320, 320, 320, 160, 12, 4};
+    const std::vector<int32_t> Ds = {320,160,160,160,160,12,64,16,160,64,320,60,48,320,64,320,320};
 
     // Embedding sizes for each table
-    const std::vector<int64_t> Es = {13200000, 363, 590355, 321271, 2, 207087, 3209510, 305789, 13200000, 3210880, 1669610, 191, 13200000, 611, 3212700, 1212200, 305789, 688670, 3057890, 741, 2};
+    const std::vector<int64_t> Es = {305789,3212710,1624700,305789,3007170,3057890,13200000,25000000,305789,13200000,1607740,2,305789,321271,13200000,305789,305789};
 
     // Length parameters (mu and sigma)
-    const std::vector<int32_t> Ls_mu = {1, 1, 4, 188, 1, 17, 32, 14, 1, 12, 1, 1, 1, 1, 8, 1, 1, 24, 116, 1, 1};
-    const std::vector<int32_t> Ls_sigma = {0, 0, 0, 37, 0, 3, 6, 2, 0, 2, 0, 0, 0, 0, 1, 0, 0, 4, 23, 0, 0};
+    const std::vector<int32_t> Ls_mu = {1,33,93,1,10,1,1,1,74,1,27,1,9,141,1,9,1};
+    const std::vector<int32_t> Ls_sigma = {0,6,18,0,1,0,0,0,14,0,5,0,1,28,0,1,0};
 
     std::cout << "Test parameters:" << std::endl;
     std::cout << "  Batch size (B): " << B << std::endl;
@@ -595,7 +601,7 @@ int main()
     auto start_time = std::chrono::high_resolution_clock::now();
 
     // Call the kernel with template parameters: float, float, float, int32_t, 2, 64, true
-    split_embedding_backward_codegen_rowwise_adagrad_unweighted_kernel_cta_per_row_1<float, float, float, int32_t, 2, 64, true>
+    split_embedding_backward_codegen_rowwise_adagrad_unweighted_kernel_cta_per_row_1<float, float, float, int32_t, 2, 64, false>
         <<<gridDim, blockDim>>>(
             grad_output_acc,
             dev_weights_acc,
